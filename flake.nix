@@ -18,6 +18,9 @@
         buildInputs = with pkgs;[
           openstackclient
           terraform
+          tflint
+          awscli
+          # checkov
         ];
       };
     };
