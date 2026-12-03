@@ -12,6 +12,5 @@ terraform {
     }
   }
 
-  # TODO (étape C7) : passer à un état distant S3 sur OVHcloud.
-  # Indice : un bloc backend "s3" {} vide + un fichier backend.hcl (voir l'énoncé).
+  backend "s3" {}
 }

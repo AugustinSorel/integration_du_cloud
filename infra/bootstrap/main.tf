@@ -33,12 +33,13 @@ resource "ovh_cloud_storage_object_bucket" "tfstate" {
   region       = var.s3_region
   name         = "${var.prefix}-tfstate-${substr(var.ovh_project_id, 0, 8)}"
   versioning   = { status = "ENABLED" } # garde l'historique des états
+  encryption   = { algorithm = "AES256" }
 }
 
 resource "ovh_cloud_project_user" "tfstate" {
   service_name = var.ovh_project_id
   description  = "${var.prefix} : accès à l'état Terraform"
-  role_name    = "objectstore_operator"
+  role_names   = ["objectstore_operator"]
 }
 
 resource "ovh_cloud_project_user_s3_credential" "tfstate" {
@@ -46,17 +47,46 @@ resource "ovh_cloud_project_user_s3_credential" "tfstate" {
   user_id      = ovh_cloud_project_user.tfstate.id
 }
 
-# TODO (étape C7, avant l'apply) : limiter cet utilisateur au SEUL bucket de l'état,
-# comme à l'étape C6 bis (ovh_cloud_project_user_s3_policy).
-# En plus des actions de C6 bis, autorisez les actions sur les VERSIONS (bucket versionné) :
-# s3:ListBucketVersions, s3:GetObjectVersion, s3:DeleteObjectVersion.
+resource "ovh_cloud_project_user_s3_policy" "tfstate" {
+  service_name = var.ovh_project_id
+  user_id      = ovh_cloud_project_user.tfstate.id
+  policy = jsonencode({
+    Statement = [
+      {
+        Sid    = "StateBucketAccess"
+        Effect = "Allow"
+        Action = [
+          "s3:ListBucket",
+          "s3:ListBucketVersions",
+          "s3:GetBucketLocation",
+          "s3:ListBucketMultipartUploads",
+        ]
+        Resource = ["arn:aws:s3:::${ovh_cloud_storage_object_bucket.tfstate.name}"]
+      },
+      {
+        Sid    = "StateObjectAccess"
+        Effect = "Allow"
+        Action = [
+          # L'API OVHcloud refuse les noms explicites GetObjectVersion/DeleteObjectVersion.
+          "s3:GetObject*",
+          "s3:PutObject",
+          "s3:DeleteObject*",
+          "s3:ListMultipartUploadParts",
+          "s3:AbortMultipartUpload",
+        ]
+        Resource = ["arn:aws:s3:::${ovh_cloud_storage_object_bucket.tfstate.name}/*"]
+      },
+    ]
+  })
+}
 
 output "bucket" {
   value = ovh_cloud_storage_object_bucket.tfstate.name
 }
 
 output "aws_access_key_id" {
-  value = ovh_cloud_project_user_s3_credential.tfstate.access_key_id
+  value     = ovh_cloud_project_user_s3_credential.tfstate.access_key_id
+  sensitive = true
 }
 
 output "aws_secret_access_key" {
