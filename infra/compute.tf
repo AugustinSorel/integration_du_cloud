@@ -12,9 +12,20 @@ resource "openstack_compute_instance_v2" "web" {
   }
 
   # La sortie Internet doit etre operationnelle avant l'installation de nginx.
-  depends_on = [ovh_cloud_gateway.gw, openstack_networking_secgroup_rule_v2.egress]
+  depends_on = [ovh_cloud_gateway.gw, openstack_networking_secgroup_rule_v2.egress, openstack_blockstorage_volume_v3.data]
 }
 
-# Ne pas appliquer avant C5 : cloud-init attend le volume au premier demarrage.
-# TODO (étape C5) : un volume de var.volume_size Go par instance, attaché à celle-ci.
-# Ressources utiles : openstack_blockstorage_volume_v3, openstack_compute_volume_attach_v2
+resource "openstack_blockstorage_volume_v3" "data" {
+  count = var.instance_count
+
+  name = "${var.prefix}-data-${count.index}"
+  size = var.volume_size
+}
+
+# Cloud-init attend l'attachement du disque apres le demarrage de chaque VM.
+resource "openstack_compute_volume_attach_v2" "data" {
+  count = var.instance_count
+
+  instance_id = openstack_compute_instance_v2.web[count.index].id
+  volume_id   = openstack_blockstorage_volume_v3.data[count.index].id
+}
