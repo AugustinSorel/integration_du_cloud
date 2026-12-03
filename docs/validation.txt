@@ -1,0 +1,85 @@
+Validation C8 - Groupe 6
+Date : 2026-12-03T17:21:10+01:00
+
+Les commandes Terraform et TFLint sont executees depuis infra/.
+Les mentions entre crochets indiquent une absence de sortie, pas un message de l'outil.
+
+=== Formatage recursif ===
+$ terraform fmt -check -recursive
+[Aucune sortie ; code de sortie 0.]
+
+=== Validation principale ===
+$ terraform validate -no-color
+Success! The configuration is valid.
+[Code de sortie 0.]
+
+=== TFLint principal ===
+$ tflint --no-color
+[Aucune sortie ; code de sortie 0, zero avertissement.]
+
+=== Validation supplementaire du bootstrap ===
+$ terraform -chdir=bootstrap validate -no-color
+Success! The configuration is valid.
+[Code de sortie 0.]
+
+$ tflint --chdir=bootstrap --no-color
+[Aucune sortie ; code de sortie 0, zero avertissement.]
+
+=== Scan Trivy ===
+Commande executee depuis la racine du depot, dans un environnement Nix temporaire.
+Les exclusions concernent les etats contenant des secrets, leurs sauvegardes,
+les plans binaires et le cache des providers, pas les sources Terraform.
+
+$ nix shell --inputs-from . nixpkgs#trivy -c trivy config --quiet --skip-version-check --exit-code 1 --skip-files '**/*.tfstate' --skip-files '**/*.tfstate.backup' --skip-files '**/tfplan' --skip-dirs '**/.terraform' infra/
+warning: Git tree '/home/augustin/Projects/integration_du_cloud' is dirty
+
+Report Summary
+
+┌─────────────┬───────────┬───────────────────┐
+│   Target    │   Type    │ Misconfigurations │
+├─────────────┼───────────┼───────────────────┤
+│ .           │ terraform │         0         │
+├─────────────┼───────────┼───────────────────┤
+│ bootstrap   │ terraform │         0         │
+├─────────────┼───────────┼───────────────────┤
+│ security.tf │ terraform │         1         │
+└─────────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+security.tf (terraform)
+=======================
+Tests: 1 (SUCCESSES: 0, FAILURES: 1)
+Failures: 1 (UNKNOWN: 0, LOW: 0, MEDIUM: 1, HIGH: 0, CRITICAL: 0)
+
+OPNSTK-0004 (MEDIUM): Security group rule allows egress to multiple public addresses.
+════════════════════════════════════════
+Opening up ports to the public internet is generally to be avoided. You should restrict access to IP addresses or ranges that explicitly require it where possible.
+
+
+See https://avd.aquasec.com/misconfig/opnstk-0004
+────────────────────────────────────────
+ security.tf:21
+   via security.tf:17-22 (openstack_networking_secgroup_rule_v2.egress)
+────────────────────────────────────────
+  17   resource "openstack_networking_secgroup_rule_v2" "egress" {
+  18     security_group_id = openstack_networking_secgroup_v2.web.id
+  19     direction         = "egress"
+  20     ethertype         = "IPv4"
+  21 [   remote_ip_prefix  = "0.0.0.0/0"
+  22   }
+────────────────────────────────────────
+
+[Code de sortie 1 : --exit-code 1 rend le scan non nul lorsqu'une alerte existe.]
+
+=== Traitement de l'alerte ===
+OPNSTK-0004 conservee et justifiee dans infra/README.md : la sortie IPv4 vers
+0.0.0.0/0 est requise en C3 pour installer les paquets via la gateway ; l'entree
+reste limitee a TCP 80 depuis 10.0.1.0/24. L'alerte n'est pas masquee.
+
+Resultat C8 : formatage et validations reussis, zero avertissement TFLint,
+une alerte de securite documentee et justifiee. Aucune ressource cloud modifiee.
+Le scan ne constitue pas une garantie de securite ni une couverture exhaustive
+des ressources OVHcloud.
