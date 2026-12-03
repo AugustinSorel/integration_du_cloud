@@ -15,4 +15,24 @@ output "instances_private_ips" {
   value       = openstack_compute_instance_v2.web[*].access_ip_v4
 }
 
-# TODO : ajouter s3_bucket, s3_endpoint, s3_access_key_id et s3_secret_access_key (sensible !).
+output "s3_bucket" {
+  description = "Nom du bucket applicatif."
+  value       = ovh_cloud_storage_object_bucket.assets.name
+}
+
+output "s3_endpoint" {
+  description = "Endpoint HTTPS du stockage objet S3 OVHcloud."
+  value       = "https://s3.${lower(var.s3_region)}.io.cloud.ovh.net"
+}
+
+output "s3_access_key_id" {
+  description = "Identifiant de la cle S3 applicative."
+  value       = ovh_cloud_project_user_s3_credential.assets.access_key_id
+  sensitive   = true
+}
+
+output "s3_secret_access_key" {
+  description = "Secret de la cle S3 applicative."
+  value       = ovh_cloud_project_user_s3_credential.assets.secret_access_key
+  sensitive   = true
+}
