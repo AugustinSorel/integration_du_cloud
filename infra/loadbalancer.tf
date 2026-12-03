@@ -1,11 +1,56 @@
-# TODO (étape C6) : load balancer HTTP public devant les instances.
-#   1. Load balancer Octavia de gabarit « small » dans le sous-réseau privé
-#      (data "openstack_lb_flavor_v2" + openstack_lb_loadbalancer_v2)
-#      Indice : l'adresse d'entrée (VIP) se place avec vip_subnet_id ; la gateway doit exister avant.
-#   2. Listener HTTP:80 → pool ROUND_ROBIN → un membre par instance → moniteur HTTP sur /
-#      (openstack_lb_listener_v2, _pool_v2, _member_v2, _monitor_v2)
-#      Indice : un membre par instance avec le même count que compute.tf ; son adresse est
-#      l'IP privée de l'instance (attribut access_ip_v4) et il faut préciser son subnet_id.
-#   3. IP flottante sur le réseau externe « Ext-Net », associée au port VIP du LB
-#      (openstack_networking_floatingip_v2, openstack_networking_floatingip_associate_v2)
-#      Indice : le port VIP est l'attribut vip_port_id du load balancer.
+data "openstack_lb_flavor_v2" "small" {
+  name = "small"
+}
+
+resource "openstack_lb_loadbalancer_v2" "web" {
+  name          = "${var.prefix}-lb"
+  flavor_id     = data.openstack_lb_flavor_v2.small.id
+  vip_subnet_id = ovh_cloud_network_private_vrack_subnet.subnet.id
+
+  depends_on = [ovh_cloud_gateway.gw]
+}
+
+resource "openstack_lb_listener_v2" "http" {
+  name            = "${var.prefix}-http"
+  loadbalancer_id = openstack_lb_loadbalancer_v2.web.id
+  protocol        = "HTTP"
+  protocol_port   = 80
+}
+
+resource "openstack_lb_pool_v2" "web" {
+  name        = "${var.prefix}-web"
+  listener_id = openstack_lb_listener_v2.http.id
+  protocol    = "HTTP"
+  lb_method   = "ROUND_ROBIN"
+}
+
+resource "openstack_lb_member_v2" "web" {
+  count = var.instance_count
+
+  name          = "${var.prefix}-web-${count.index}"
+  pool_id       = openstack_lb_pool_v2.web.id
+  address       = openstack_compute_instance_v2.web[count.index].access_ip_v4
+  protocol_port = 80
+  subnet_id     = ovh_cloud_network_private_vrack_subnet.subnet.id
+}
+
+resource "openstack_lb_monitor_v2" "http" {
+  name           = "${var.prefix}-http-health"
+  pool_id        = openstack_lb_pool_v2.web.id
+  type           = "HTTP"
+  delay          = 5
+  timeout        = 3
+  max_retries    = 3
+  http_method    = "GET"
+  url_path       = "/"
+  expected_codes = "200"
+}
+
+resource "openstack_networking_floatingip_v2" "web" {
+  pool = "Ext-Net"
+}
+
+resource "openstack_networking_floatingip_associate_v2" "web" {
+  floating_ip = openstack_networking_floatingip_v2.web.address
+  port_id     = openstack_lb_loadbalancer_v2.web.vip_port_id
+}
