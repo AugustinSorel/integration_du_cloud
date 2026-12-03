@@ -2,6 +2,12 @@
 
 **Dernière mise à jour :** 03/12/2026. **Vérifié avec :** `terraform state list`, `terraform -chdir=bootstrap state list`, listes OpenStack des instances, volumes et IP flottantes, et informations du routeur le 03/12/2026.
 
+## État après C9
+
+Au contrôle final du 03/12/2026 à 18:17 +01:00, l'infrastructure principale est détruite et son état distant est vide. Les listes des VM, volumes, load balancers, IP flottantes et routeurs sont vides ; les réseaux privés du groupe et le bucket applicatif sont supprimés. **Seuls le bootstrap GRA, son bucket d'état et ses identifiants dédiés restent en place**, avec leur état local conservé.
+
+Le schéma et l'inventaire ci-dessous conservent la description de l'infrastructure J1 testée avant destruction : les statuts « En place » des ressources principales sont historiques, pas leur statut actuel. Le bootstrap reste actuel et les composants applicatifs « Prévus » ne sont toujours pas déployés. La recréation a été démontrée en 169 s ; voir [les preuves C9](recreation-nettoyage.md).
+
 ## 1. Vue d'ensemble
 
 ```text
@@ -23,8 +29,8 @@ Bootstrap           -> état local distinct, à conserver hors Git
 | --- | --- |
 | Fournisseur, projet | OVHcloud Public Cloud du TP, identifié par `var.ovh_project_id` ; préfixe `grp6` |
 | Région, zones | Calcul/réseau `WAW1`, Varsovie, 1-AZ ; S3 applicatif `WAW` ; bucket d'état `GRA`, Gravelines, 1-AZ. La zone OpenStack des volumes est nommée `nova`, pas une preuve de multi-AZ |
-| Environnements | Poste local Nix pour Terraform/CLI ; cloud J1 pour les pages nginx. Application musicale non déployée |
-| Point d'entrée | Sortie `terraform output -raw app_url`, sans IP codée en dur ni DNS personnalisé |
+| Environnements | Poste local Nix pour Terraform/CLI ; infrastructure cloud J1 testée puis détruite en C9. Application musicale non déployée |
+| Point d'entrée | Aucun point d'entrée actif après C9 ; sortie `app_url` disponible uniquement après recréation, sans IP codée en dur ni DNS personnalisé |
 | Code et état | `infra/` ; état principal distant `tp-j1/terraform.tfstate` ; bootstrap indépendant dans `infra/bootstrap/` |
 
 ## 2. Où est quoi ?

@@ -1,9 +1,9 @@
 # Fiche sujet (J1, à faire valider par l'enseignant)
 
-> Première intuition de découpage, à confronter au cours et à argumenter dans un ADR en J2. Conserver cette version initiale.
+> Version corrigée le 03/12/2026 à la demande du groupe : numéro 6 et back-end Java Spring Boot conforme au modèle. La version initiale validée est conservée dans [fiche-sujet-j1-initiale.md](fiche-sujet-j1-initiale.md) pour la comparaison avec l'ADR de J2.
 
 **Projet :** plateforme de partage musical inspirée de SoundCloud
-**Groupe :** 2 **Membres :** Augustin Sore, Hugo Leyx-valade
+**Groupe :** 6 **Membres :** Augustin Sore, Hugo Leyx-valade
 
 ## 1. Contexte
 
@@ -45,7 +45,7 @@ Aucun composant IA prévu dans la première version : priorité au parcours comp
 
 ## 8. Stack envisagée
 
-Trois services golang, interface React avec lecteur audio HTML5, PostgreSQL, RabbitMQ et stockage objet S3 OVHcloud ; conteneurs Docker et infrastructure Terraform. Authentification minimale avec comptes de démonstration, sans inscription publique.
+Trois services Java avec Spring Boot, interface React avec lecteur audio HTML5, PostgreSQL, RabbitMQ et stockage objet S3 OVHcloud ; conteneurs Docker et infrastructure Terraform. Authentification minimale avec comptes de démonstration, sans inscription publique.
 
 ---
 
@@ -59,4 +59,6 @@ Trois services golang, interface React avec lecteur audio HTML5, PostgreSQL, Rab
 | Aucune donnée réelle                                                        | [x] |
 | Taille compatible avec les 4 journées                                       | [x] |
 
-Décision : [x] validé [ ] validé avec réserves :**\*\***\_\_\_\_**\*\*** [ ] à revoir
+La validation du sujet initial est conservée dans la copie initiale. La correction du numéro de groupe et le passage de Go à Java Spring Boot sont à faire confirmer par l'enseignant ; aucune nouvelle validation n'est affirmée ici.
+
+Décision pour cette version corrigée : [ ] validé [ ] validé avec réserves [ ] à revoir.

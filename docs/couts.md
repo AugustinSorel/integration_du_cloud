@@ -10,7 +10,7 @@
 - Un load balancer Octavia small. Pas de base managée, broker, registry, DNS payant, cluster ni composant IA provisionnés en J1.
 - S3 Standard One Zone : bucket applicatif WAW et bucket d'état GRA, endpoint `io`. Provision de budget de **1 Gio par bucket**, anciennes versions comprises pour l'état ; il s'agit d'une hypothèse de coût, pas du volume réellement stocké (objet applicatif de 8 octets et état d'environ 38 Ko lors des tests).
 - Trafic des instances européennes et trafic S3 interne/externe, requêtes S3 et extraction : inclus/gratuits dans les tarifs consultés [P1, P3]. Pas de coût par requête LB identifié dans le catalogue ; la capacité du gabarit reste une limite.
-- Consommation à la demande de décembre 2026 affichée au Centre de coûts : 0,13 € HT, relevé et mention HT confirmés par l'utilisateur le 03/12/2026. Les durées réellement facturées restent à relever. `h_VM`, `h_vol`, `h_GW`, `h_IP`, `h_LB` et `h_bucket` désignent ces durées par ressource. Une session de 8 h sert uniquement d'exemple, pas de mesure.
+- Dernière consommation à la demande de décembre 2026 affichée au Centre de coûts : 0,17 € HT, relevé communiqué par l'utilisateur après C9 le 03/12/2026 ; le relevé précédent était de 0,13 € HT. Les durées réellement facturées restent à relever. `h_VM`, `h_vol`, `h_GW`, `h_IP`, `h_LB` et `h_bucket` désignent ces durées par ressource. Une session de 8 h sert uniquement d'exemple, pas de mesure.
 
 ## 2. Détail
 
@@ -63,8 +63,9 @@ Le scénario 8 h vaut 8 × 0,03848 + 8 × 0,00000972 + 730 × 0,00000972 = 0,315
 | Date       | Estimé                                                      | Relevé au Centre de coûts                                                               | Écart et explication                                                                                                                                           |
 | ---------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 03/12/2026 | 28,10 € HT pour 730 h ; exemple 8 h + bootstrap : 0,32 € HT | Consommation à la demande en décembre 2026 : **0,13 € HT**, selon le relevé utilisateur | Périodes différentes : consommation cumulée affichée à ce jour, pas 730 h de fonctionnement continu. Écart comparable non calculable sans durées par ressource |
+| 03/12/2026, après C9 | Infrastructure principale détruite ; bootstrap seul conservé | Dernier relevé utilisateur de consommation : **0,17 € HT** | Hausse affichée de 0,04 € HT depuis le relevé précédent ; ce cumul n'est pas une facture définitive ni une mesure isolée du coût de C9 |
 
-Autres montants affichés, transmis par l'utilisateur le 03/12/2026 :
+Autres montants affichés avant C9, transmis par l'utilisateur le 03/12/2026 ; leur mise à jour après C9 n'a pas été fournie :
 
 | Libellé du Centre de coûts                                                                    | Montant affiché HT |
 | --------------------------------------------------------------------------------------------- | ------------------ |
@@ -87,7 +88,7 @@ Ne pas déduire une dépense réelle de l'heure de génération des documents ou
 
 ## 6. Alerte et teardown
 
-**Alerte de budget active : seuil de 3,00 € HT**, activation, seuil et mention HT confirmés par l'utilisateur le 03/12/2026 dans le Centre de coûts > Estimation de ma prochaine facture > Alerte de consommation à la demande. L'enseignant la pose ; son dépassement avertit mais ne coupe pas les ressources et n'est pas un plafond. La consommation affichée de décembre est de 0,13 € HT ; actualiser ce relevé avant le rendu.
+**Alerte de budget active : seuil de 3,00 € HT**, activation, seuil et mention HT confirmés par l'utilisateur le 03/12/2026 dans le Centre de coûts > Estimation de ma prochaine facture > Alerte de consommation à la demande. L'enseignant la pose ; son dépassement avertit mais ne coupe pas les ressources et n'est pas un plafond. Le dernier relevé de consommation après C9 est de 0,17 € HT ; actualiser ce relevé avant le rendu si nécessaire.
 
 Procédure de nettoyage, **à exécuter en C9, pas pendant la rédaction de ce dossier**, depuis `infra/` :
 
@@ -117,3 +118,9 @@ openstack router list
 Charger auparavant une CLI incluant Octavia, comme indiqué dans `../infra/README.md`. Résultat attendu : aucune VM, aucun volume, aucun LB ni floating IP du TP ; `grp6-gw` absent des routeurs. Vérifier aussi `terraform state list` et le Centre de coûts : listes vides ne prouvent pas seules l'absence de toute facturation. Les réseaux publics du fournisseur restent normaux.
 
 Le bootstrap n'est **pas** détruit en C9. En fin de module seulement : détruire d'abord l'infra, vider toutes les versions et marqueurs du bucket d'état avec les clés du bootstrap (`--region gra`), puis détruire le bootstrap. Ne jamais supprimer ses clés ou son état local avant ce nettoyage. Les sauvegardes locales contiennent des secrets, pas un service cloud facturé.
+
+## 7. Situation après C9
+
+Le 03/12/2026, l'infrastructure principale a été détruite, recréée en 169 s et testée, puis détruite définitivement pour la fin du TP. Le contrôle final de 18:17 +01:00 confirme les listes VM, volumes, LB, floating IP et routeurs vides et l'état principal vide. Le bucket applicatif et ses identifiants sont également supprimés ; voir [les preuves de nettoyage](recreation-nettoyage.md).
+
+Le total de 28,10 € HT reste une estimation du scénario « oublié pendant 730 h », pas le coût mensuel courant après nettoyage. Seul le bucket du bootstrap, avec les anciennes versions de l'état, reste volontairement facturable : budget de 0,0071 € HT/mois pour 1 Gio, selon le tarif relevé. Après C9, l'utilisateur a communiqué un nouveau relevé de **0,17 € HT**, contre 0,13 € HT auparavant. Il s'agit du cumul affiché à ce jour, pas d'une facture définitive ; les mises à jour de facturation et le stockage du bootstrap peuvent encore le faire évoluer.
