@@ -1,4 +1,4 @@
-# Fiche sujet (J1, à faire valider par l'enseignant)
+# Fiche sujet (J1, version corrigée validée)
 
 > Version corrigée le 03/12/2026 à la demande du groupe : numéro 6 et back-end Java Spring Boot conforme au modèle. La version initiale validée est conservée dans [fiche-sujet-j1-initiale.md](fiche-sujet-j1-initiale.md) pour la comparaison avec l'ADR de J2.
 
@@ -59,6 +59,8 @@ Trois services Java avec Spring Boot, interface React avec lecteur audio HTML5, 
 | Aucune donnée réelle                                                        | [x] |
 | Taille compatible avec les 4 journées                                       | [x] |
 
-La validation du sujet initial est conservée dans la copie initiale. La correction du numéro de groupe et le passage de Go à Java Spring Boot sont à faire confirmer par l'enseignant ; aucune nouvelle validation n'est affirmée ici.
+La validation du sujet initial est conservée dans la copie initiale. L'utilisateur a confirmé le 04/12/2026 que l'enseignant a également confirmé cette version corrigée (groupe 6 et Java Spring Boot).
 
-Décision pour cette version corrigée : [ ] validé [ ] validé avec réserves [ ] à revoir.
+Décision pour cette version corrigée : [x] validé [ ] validé avec réserves [ ] à revoir.
+
+Confirmation rapportée par l'utilisateur le 04/12/2026 ; la date exacte de l'accord de l'enseignant n'a pas été précisée.
